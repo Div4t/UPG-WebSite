@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Universidad Pedro de Gante</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        :root {
+            --upg-morado: #393186;
+            --upg-amarillo: #FEED00;
+        }
+
+        /* ── Modo claro (defecto) ── */
+        body {
+            background-color: #f8f9fa;
+            color: #212529;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .navbar-upg { background-color: var(--upg-morado); }
+        .navbar-upg .navbar-brand,
+        .navbar-upg .nav-link { color: #FFFFFF !important; }
+        .navbar-upg .nav-link:hover { color: var(--upg-amarillo) !important; }
+        .btn-upg { background-color: var(--upg-morado); color: #FFFFFF; border: none; }
+        .btn-upg:hover { background-color: #2a2468; color: #FFFFFF; }
+        footer { background-color: var(--upg-morado); color: #FFFFFF; }
+        .siglas { color: var(--upg-amarillo); font-weight: bold; }
+
+        /* ── Modo nocturno ── */
+        body.dark {
+            background-color: #0f0f1a;
+            color: #e0e0e0;
+        }
+
+        /* Textos genéricos */
+        body.dark h1, body.dark h2, body.dark h3,
+        body.dark h4, body.dark h5, body.dark h6,
+        body.dark p, body.dark span, body.dark label,
+        body.dark td, body.dark th, body.dark li,
+        body.dark small, body.dark strong { color: #e0e0e0; }
+        body.dark .text-dark  { color: #e0e0e0 !important; }
+        body.dark .text-muted { color: #8888aa !important; }
+        body.dark .fw-semibold, body.dark .fw-bold { color: inherit; }
+
+        /* Cards */
+        body.dark .card {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            border-color: #2e2e4d !important;
+        }
+        body.dark .card-body  { background-color: #1a1a2e; }
+        body.dark .card-footer { background-color: #161626; border-color: #2e2e4d; }
+        body.dark .card-header { border-color: #2e2e4d; }
+
+        /* Tables */
+        body.dark .table {
+            color: #e0e0e0;
+            --bs-table-bg: #1a1a2e;
+            --bs-table-hover-bg: #22223b;
+            --bs-table-striped-bg: #1e1e32;
+            --bs-table-border-color: #2e2e4d;
+        }
+        body.dark .table thead th { color: #e0e0e0; }
+        body.dark .table-light,
+        body.dark .table-light th,
+        body.dark .table-light td {
+            background-color: #22223b !important;
+            color: #e0e0e0 !important;
+            border-color: #2e2e4d !important;
+        }
+
+        /* Alerts */
+        body.dark .alert-info {
+            background-color: #1a2a3a;
+            border-color: #2a4a6a;
+            color: #90c0e0;
+        }
+        body.dark .alert-success {
+            background-color: #1a2e1a;
+            border-color: #2a4a2a;
+            color: #80c080;
+        }
+
+        /* Forms / inputs */
+        body.dark .form-control,
+        body.dark .form-select {
+            background-color: #1e1e32;
+            border-color: #3a3a5c;
+            color: #e0e0e0;
+        }
+        body.dark .form-control:focus,
+        body.dark .form-select:focus {
+            background-color: #22223b;
+            border-color: #6060aa;
+            color: #e0e0e0;
+            box-shadow: 0 0 0 0.2rem rgba(96,96,170,0.3);
+        }
+        body.dark .form-label { color: #c0c0d8; }
+
+        /* Modal */
+        body.dark .modal-content {
+            background-color: #1a1a2e;
+            border-color: #2e2e4d;
+            color: #e0e0e0;
+        }
+        body.dark .modal-body  { background-color: #1a1a2e; }
+        body.dark .modal-footer {
+            background-color: #161626;
+            border-color: #2e2e4d;
+        }
+        body.dark .btn-close-white { filter: invert(1); }
+
+        /* List group */
+        body.dark .list-group-item {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            border-color: #2e2e4d;
+        }
+        body.dark .list-group-item:hover { background-color: #22223b; }
+
+        /* Dropdown */
+        body.dark .dropdown-menu {
+            background-color: #1a1a2e;
+            border-color: #2e2e4d;
+        }
+        body.dark .dropdown-item { color: #e0e0e0; }
+        body.dark .dropdown-item:hover { background-color: #2e2e4d; color: #fff; }
+        body.dark .dropdown-divider { border-color: #2e2e4d; }
+        body.dark .dropdown-item-text { color: #8888aa !important; }
+
+        /* Botones */
+        body.dark .btn-outline-secondary {
+            color: #aaaacc;
+            border-color: #aaaacc;
+        }
+        body.dark .btn-outline-secondary:hover {
+            background-color: #2e2e4d;
+            color: #fff;
+        }
+        body.dark .btn-outline-primary {
+            color: #8888ee;
+            border-color: #8888ee;
+        }
+        body.dark .btn-outline-primary:hover {
+            background-color: #393186;
+            color: #fff;
+            border-color: #393186;
+        }
+        body.dark .btn-secondary {
+            background-color: #2e2e4d;
+            border-color: #3a3a5c;
+            color: #e0e0e0;
+        }
+
+        /* Badges */
+        body.dark .badge.bg-light  { background-color: #2e2e4d !important; color: #e0e0e0 !important; }
+        body.dark .badge.bg-secondary { background-color: #2e2e4d !important; color: #e0e0e0 !important; }
+        body.dark .badge.border    { border-color: #3a3a5c !important; }
+
+        /* Progress bar track */
+        body.dark .progress { background-color: #2e2e4d; }
+
+        /* Secciones con fondo inline claro (hero, headers) — se conservan los gradientes de color UPG */
+
+        /* Botón modo nocturno */
+        #btnDark {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #btnDark:hover { background: rgba(255,255,255,0.15); }
+    </style>
+    <script>
+        // Aplicar modo oscuro antes de que cargue la página para evitar parpadeo
+        if (localStorage.getItem('upg-dark') === '1') {
+            document.documentElement.classList.add('preload-dark');
+        }
+    </script>
+</head>
+<body>
+
+@if (Context.Session.GetString("UsuarioNombre") != null)
+{
+    <nav class="navbar navbar-expand-lg navbar-upg">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+                <img src="/images/logo.png" alt="Logo UPG" style="height:42px; width:42px; object-fit:contain;" />
+                <span><span class="siglas">UPG</span> | Universidad Pedro de Gante</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Materias"><i class="bi bi-book"></i> Materias</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people"></i> Comunidad</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Calificaciones"><i class="bi bi-bar-chart-line"></i> Calificaciones</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Horario"><i class="bi bi-calendar3"></i> Horario</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-center gap-2">
+                    <!-- Botón modo nocturno -->
+                    <li class="nav-item">
+                        <button id="btnDark" title="Modo nocturno">
+                            <i class="bi bi-moon-fill" id="iconDark"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> @Context.Session.GetString("UsuarioNombre")
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text text-muted small">@Context.Session.GetString("UsuarioRol")</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+}
+
+<main>
+    @RenderBody()
+</main>
+
+<footer class="py-3 mt-4">
+    <div class="container text-center">
+        <small>&copy; @DateTime.Now.Year Universidad Pedro de Gante &mdash; Todos los derechos reservados.</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const btn  = document.getElementById('btnDark');
+    const icon = document.getElementById('iconDark');
+
+    function applyDark(on) {
+        document.body.classList.toggle('dark', on);
+        if (icon) icon.className = on ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+        if (btn)  btn.title = on ? 'Modo claro' : 'Modo nocturno';
+        localStorage.setItem('upg-dark', on ? '1' : '0');
+    }
+
+    // Inicializar según preferencia guardada
+    applyDark(localStorage.getItem('upg-dark') === '1');
+
+    if (btn) btn.addEventListener('click', () => applyDark(!document.body.classList.contains('dark')));
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

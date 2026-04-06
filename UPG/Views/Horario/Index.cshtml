@@ -1,0 +1,116 @@
+@model List<UPG.Models.HorarioClase>
+@{
+    ViewData["Title"] = "Horario";
+    var dias = new[] { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" };
+    var horas = new[] {
+        new TimeOnly(19, 0),
+        new TimeOnly(20, 0),
+        new TimeOnly(21, 0)
+    };
+
+    // Colores por materia para distinguirlas visualmente
+    var colores = new Dictionary<int, string>
+    {
+        {1,  "#393186"}, {2,  "#5a4fcf"}, {3,  "#2a7d4f"}, {4,  "#1a6b8a"},
+        {5,  "#8a3a1a"}, {6,  "#6b1a8a"}, {7,  "#1a6b3a"}, {8,  "#8a6b1a"},
+        {9,  "#1a4a8a"}, {10, "#6b3a1a"}, {11, "#3a6b1a"}, {12, "#8a1a5a"},
+        {13, "#1a7a8a"}, {14, "#5a1a8a"}, {15, "#3a8a1a"}
+    };
+
+    string Color(int id) => colores.TryGetValue(id, out var c) ? c : "#393186";
+}
+
+<div style="background: linear-gradient(135deg, #393186, #2a2468); color:white; padding: 3rem 0;">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="bi bi-calendar-week"></i> Horario de Clases</h2>
+        <p class="opacity-75 mb-0">Turno Vespertino &mdash; 19:00 a 22:00 hrs &mdash; Semestre Enero–Junio 2026</p>
+    </div>
+</div>
+
+<div class="container mt-4 mb-5">
+
+    <!-- Tabla de horario -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 text-center">
+                    <thead style="background-color:#393186; color:white;">
+                        <tr>
+                            <th style="width:100px;">Hora</th>
+                            @foreach (var dia in dias)
+                            {
+                                <th>@dia</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hora in horas)
+                        {
+                            <tr>
+                                <td class="fw-bold align-middle" style="background:#f8f9fa; font-size:.9rem;">
+                                    @hora.ToString("HH:mm") – @hora.AddHours(1).ToString("HH:mm")
+                                </td>
+                                @foreach (var dia in dias)
+                                {
+                                    var clase = Model.FirstOrDefault(h => h.Dia == dia && h.HoraInicio == hora);
+                                    <td class="align-middle p-1">
+                                        @if (clase != null)
+                                        {
+                                            <div style="background-color:@Color(clase.MateriaId); color:white; border-radius:8px; padding:8px 6px; font-size:.8rem;">
+                                                <div class="fw-bold">@clase.Materia!.Nombre</div>
+                                                <div class="opacity-75 mt-1">
+                                                    <i class="bi bi-person-fill"></i> @clase.Docente
+                                                </div>
+                                                <div class="opacity-75">
+                                                    <i class="bi bi-door-open-fill"></i> @clase.Aula
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalle por día -->
+    <h5 class="mb-3">Detalle por día</h5>
+    <div class="row g-3">
+        @foreach (var dia in dias)
+        {
+            var clasesDia = Model.Where(h => h.Dia == dia).OrderBy(h => h.HoraInicio).ToList();
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header fw-bold" style="background:#393186; color:white;">
+                        <i class="bi bi-calendar3 me-1"></i> @dia
+                        <span class="badge float-end" style="background:#FEED00; color:#393186;">@clasesDia.Count clases</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var c in clasesDia)
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:6px; height:44px; border-radius:3px; background:@Color(c.MateriaId); flex-shrink:0;"></div>
+                                    <div>
+                                        <div class="fw-semibold small">@c.Materia!.Nombre</div>
+                                        <div class="text-muted" style="font-size:.75rem;">
+                                            @c.HoraInicio.ToString("HH:mm")–@c.HoraFin.ToString("HH:mm") &nbsp;|&nbsp;
+                                            @c.Aula &nbsp;|&nbsp; @c.Docente
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>

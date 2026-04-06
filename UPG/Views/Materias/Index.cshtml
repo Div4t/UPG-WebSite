@@ -1,0 +1,125 @@
+@model List<UPG.Models.Materia>
+@{
+    ViewData["Title"] = "Materias";
+    var areas = Model.Select(m => m.Area).Distinct().OrderBy(a => a).ToList();
+    var semestres = Model.Select(m => m.Semestre).Distinct().OrderBy(s => s).ToList();
+}
+
+<!-- Encabezado -->
+<div style="background: linear-gradient(135deg, #393186, #2a2468); color:white; padding: 3rem 0;">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="bi bi-book"></i> Oferta de Materias</h2>
+        <p class="opacity-75 mb-0">Universidad Pedro de Gante &mdash; Plan de estudios vigente</p>
+    </div>
+</div>
+
+<div class="container mt-4">
+
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="fw-bold fs-3" style="color:#393186;">@Model.Count</div>
+                <div class="text-muted small">Total Materias</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="fw-bold fs-3" style="color:#393186;">@areas.Count</div>
+                <div class="text-muted small">Áreas</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="fw-bold fs-3" style="color:#393186;">@Model.Sum(m => m.Creditos)</div>
+                <div class="text-muted small">Total Créditos</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="fw-bold fs-3" style="color:#393186;">@semestres.Count</div>
+                <div class="text-muted small">Semestres</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtro por área -->
+    <div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
+        <span class="fw-semibold me-1">Filtrar por área:</span>
+        <button class="btn btn-sm btn-upg active" onclick="filtrar('todas', this)">Todas</button>
+        @foreach (var area in areas)
+        {
+            <button class="btn btn-sm btn-outline-secondary" onclick="filtrar('@area', this)">@area</button>
+        }
+    </div>
+
+    <!-- Tabla de materias -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="tablaMaternas">
+                    <thead style="background-color:#393186; color:white;">
+                        <tr>
+                            <th class="ps-3">Clave</th>
+                            <th>Materia</th>
+                            <th>Área</th>
+                            <th>Semestre</th>
+                            <th class="text-center">Créditos</th>
+                            <th class="text-center">Hrs/Sem</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr data-area="@m.Area">
+                                <td class="ps-3"><span class="badge" style="background-color:#FEED00;color:#393186;">@m.Clave</span></td>
+                                <td class="fw-semibold">@m.Nombre</td>
+                                <td><span class="text-muted small">@m.Area</span></td>
+                                <td><span class="badge bg-light text-dark border">@m.Semestre</span></td>
+                                <td class="text-center fw-bold" style="color:#393186;">@m.Creditos</td>
+                                <td class="text-center">@m.HorasSemanales</td>
+                                <td><small class="text-muted">@m.Descripcion</small></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total créditos por semestre -->
+    <div class="mt-4 mb-5">
+        <h5 class="mb-3">Créditos por semestre</h5>
+        <div class="row g-3">
+            @foreach (var sem in semestres)
+            {
+                var credSem = Model.Where(m => m.Semestre == sem).Sum(m => m.Creditos);
+                var matSem  = Model.Count(m => m.Semestre == sem);
+                <div class="col-6 col-md-2">
+                    <div class="card border-0 shadow-sm text-center p-2">
+                        <div class="small fw-bold" style="color:#393186;">@sem</div>
+                        <div class="fs-5 fw-bold">@credSem <small class="text-muted fs-6">cr.</small></div>
+                        <div class="text-muted" style="font-size:0.75rem;">@matSem materias</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function filtrar(area, btn) {
+        document.querySelectorAll('#tablaMaternas tbody tr').forEach(tr => {
+            tr.style.display = (area === 'todas' || tr.dataset.area === area) ? '' : 'none';
+        });
+        document.querySelectorAll('.btn[onclick^="filtrar"]').forEach(b => b.classList.remove('active','btn-upg'));
+        btn.classList.add('active', 'btn-upg');
+    }
+</script>
+<style>
+    .btn-upg { background-color: #393186; color: white; border: none; }
+    .btn-upg:hover { background-color: #2a2468; color: white; }
+</style>
+}
