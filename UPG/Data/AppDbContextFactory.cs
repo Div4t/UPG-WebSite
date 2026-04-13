@@ -10,7 +10,7 @@ namespace UPG.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
             optionsBuilder.UseMySql(
-                "Server=localhost;Database=upg_db;User=root;Password=root;",
+                "Server=localhost;Database=upg_db;User=root;Password=Repoio.123;",
                 ServerVersion.Parse("8.0.0-mysql")
             );
             return new AppDbContext(optionsBuilder.Options);

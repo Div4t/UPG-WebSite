@@ -3,17 +3,34 @@
     ViewData["Title"] = "Materias";
     var areas = Model.Select(m => m.Area).Distinct().OrderBy(a => a).ToList();
     var semestres = Model.Select(m => m.Semestre).Distinct().OrderBy(s => s).ToList();
+    bool esAdmin = Context.Session.GetString("UsuarioRol") == "Admin";
 }
 
 <!-- Encabezado -->
 <div style="background: linear-gradient(135deg, #393186, #2a2468); color:white; padding: 3rem 0;">
-    <div class="container">
-        <h2 class="fw-bold mb-1"><i class="bi bi-book"></i> Oferta de Materias</h2>
-        <p class="opacity-75 mb-0">Universidad Pedro de Gante &mdash; Plan de estudios vigente</p>
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-book"></i> Oferta de Materias</h2>
+            <p class="opacity-75 mb-0">Universidad Pedro de Gante &mdash; Plan de estudios vigente</p>
+        </div>
+        @if (esAdmin)
+        {
+            <button class="btn btn-warning fw-bold" data-bs-toggle="modal" data-bs-target="#modalCrear">
+                <i class="bi bi-plus-circle"></i> Nueva Materia
+            </button>
+        }
     </div>
 </div>
 
 <div class="container mt-4">
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-1"></i> @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
     <!-- Resumen -->
     <div class="row g-3 mb-4">
@@ -67,6 +84,10 @@
                             <th class="text-center">Créditos</th>
                             <th class="text-center">Hrs/Sem</th>
                             <th>Descripción</th>
+                            @if (esAdmin)
+                            {
+                                <th class="text-center">Acciones</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -80,6 +101,19 @@
                                 <td class="text-center fw-bold" style="color:#393186;">@m.Creditos</td>
                                 <td class="text-center">@m.HorasSemanales</td>
                                 <td><small class="text-muted">@m.Descripcion</small></td>
+                                @if (esAdmin)
+                                {
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-primary me-1"
+                                                onclick="abrirEditar(@m.Id, '@Html.Raw(m.Nombre.Replace("'","\\\'"))', '@m.Clave', '@Html.Raw(m.Area.Replace("'","\\\'"))', @m.Creditos, @m.HorasSemanales, '@m.Semestre', '@Html.Raw(m.Descripcion.Replace("'","\\\'"))')">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                onclick="abrirEliminar(@m.Id, '@Html.Raw(m.Nombre.Replace("'","\\\'"))')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>
@@ -108,6 +142,136 @@
     </div>
 </div>
 
+@if (esAdmin)
+{
+    <!-- Modal: Crear -->
+    <div class="modal fade" id="modalCrear" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background:#393186; color:white;">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nueva Materia</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="/Materias/Crear">
+                    <div class="modal-body">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">Nombre</label>
+                                <input name="Nombre" class="form-control" required maxlength="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Clave</label>
+                                <input name="Clave" class="form-control" maxlength="20" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Área</label>
+                                <input name="Area" class="form-control" maxlength="100" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Semestre</label>
+                                <input name="Semestre" class="form-control" maxlength="50" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Créditos</label>
+                                <input name="Creditos" type="number" class="form-control" min="0" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Hrs/Semana</label>
+                                <input name="HorasSemanales" type="number" class="form-control" min="0" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Descripción</label>
+                                <input name="Descripcion" class="form-control" maxlength="255" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-upg"><i class="bi bi-save"></i> Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar -->
+    <div class="modal fade" id="modalEditar" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background:#393186; color:white;">
+                    <h5 class="modal-title"><i class="bi bi-pencil"></i> Editar Materia</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="/Materias/Editar">
+                    <div class="modal-body">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" id="editId" />
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">Nombre</label>
+                                <input name="Nombre" id="editNombre" class="form-control" required maxlength="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Clave</label>
+                                <input name="Clave" id="editClave" class="form-control" maxlength="20" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Área</label>
+                                <input name="Area" id="editArea" class="form-control" maxlength="100" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Semestre</label>
+                                <input name="Semestre" id="editSemestre" class="form-control" maxlength="50" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Créditos</label>
+                                <input name="Creditos" id="editCreditos" type="number" class="form-control" min="0" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Hrs/Semana</label>
+                                <input name="HorasSemanales" id="editHoras" type="number" class="form-control" min="0" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Descripción</label>
+                                <input name="Descripcion" id="editDescripcion" class="form-control" maxlength="255" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-upg"><i class="bi bi-save"></i> Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Eliminar -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="bi bi-trash"></i> Eliminar Materia</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar la materia <strong id="eliminarNombre"></strong>?</p>
+                    <p class="text-muted small">Esta acción no se puede deshacer.</p>
+                </div>
+                <form method="post" action="/Materias/Eliminar">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="eliminarId" />
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
 @section Scripts {
 <script>
     function filtrar(area, btn) {
@@ -116,6 +280,24 @@
         });
         document.querySelectorAll('.btn[onclick^="filtrar"]').forEach(b => b.classList.remove('active','btn-upg'));
         btn.classList.add('active', 'btn-upg');
+    }
+
+    function abrirEditar(id, nombre, clave, area, creditos, horas, semestre, descripcion) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editNombre').value = nombre;
+        document.getElementById('editClave').value = clave;
+        document.getElementById('editArea').value = area;
+        document.getElementById('editCreditos').value = creditos;
+        document.getElementById('editHoras').value = horas;
+        document.getElementById('editSemestre').value = semestre;
+        document.getElementById('editDescripcion').value = descripcion;
+        new bootstrap.Modal(document.getElementById('modalEditar')).show();
+    }
+
+    function abrirEliminar(id, nombre) {
+        document.getElementById('eliminarId').value = id;
+        document.getElementById('eliminarNombre').textContent = nombre;
+        new bootstrap.Modal(document.getElementById('modalEliminar')).show();
     }
 </script>
 <style>

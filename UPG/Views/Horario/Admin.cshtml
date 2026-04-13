@@ -1,0 +1,361 @@
+@model UPG.Models.HorarioAdminViewModel
+@{
+    ViewData["Title"] = "Gestión de Horarios";
+    var dias = new[] { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" };
+    var horas = new[] { new TimeOnly(19,0), new TimeOnly(20,0), new TimeOnly(21,0) };
+}
+
+<!-- Encabezado -->
+<div style="background: linear-gradient(135deg, #393186, #2a2468); color:white; padding: 3rem 0;">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-calendar-week"></i> Gestión de Horarios</h2>
+            <p class="opacity-75 mb-0">Administra el horario de alumnos y docentes</p>
+        </div>
+        <button class="btn btn-warning fw-bold" data-bs-toggle="modal" data-bs-target="#modalCrear">
+            <i class="bi bi-plus-circle"></i> Nueva Clase
+        </button>
+    </div>
+</div>
+
+<div class="container mt-4 mb-5">
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-1"></i> @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filtros -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" action="/Horario/Admin" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold"><i class="bi bi-building"></i> Área / Carrera</label>
+                    <select name="area" class="form-select">
+                        <option value="">-- Todas las áreas --</option>
+                        @foreach (var a in Model.Areas)
+                        {
+                            <option value="@a" selected="@(Model.FiltroArea == a ? "selected" : null)">@a</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold"><i class="bi bi-person-badge"></i> Docente</label>
+                    <select name="docente" class="form-select">
+                        <option value="">-- Todos los docentes --</option>
+                        @foreach (var d in Model.Docentes)
+                        {
+                            <option value="@d" selected="@(Model.FiltroDocente == d ? "selected" : null)">@d</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-person-fill"></i> Alumno</label>
+                    <select name="alumnoId" class="form-select">
+                        <option value="">-- Todos los alumnos --</option>
+                        @foreach (var al in Model.Alumnos)
+                        {
+                            <option value="@al.Id" selected="@(Model.FiltroAlumnoId == al.Id ? "selected" : null)">@al.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex gap-2">
+                    <button type="submit" class="btn btn-upg w-100" title="Filtrar"><i class="bi bi-funnel-fill"></i></button>
+                    <a href="/Horario/Admin" class="btn btn-outline-secondary w-100" title="Limpiar"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Indicador de filtro activo -->
+    @if (Model.FiltroDocente != null || Model.FiltroAlumnoId != null || Model.FiltroArea != null)
+    {
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-funnel-fill"></i>
+            <span>
+                Mostrando <strong>@Model.Horarios.Count</strong> clase(s) filtrada(s)
+                @if (Model.FiltroArea != null) { <span> &mdash; Área: <strong>@Model.FiltroArea</strong></span> }
+                @if (Model.FiltroDocente != null) { <span> &mdash; Docente: <strong>@Model.FiltroDocente</strong></span> }
+                @if (Model.FiltroAlumnoId != null)
+                {
+                    var alu = Model.Alumnos.FirstOrDefault(a => a.Id == Model.FiltroAlumnoId);
+                    <span> &mdash; Alumno: <strong>@alu?.Nombre</strong></span>
+                }
+            </span>
+        </div>
+    }
+
+    <!-- Tabla de horario visual -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header fw-bold" style="background:#393186; color:white;">
+            <i class="bi bi-grid-3x3-gap"></i> Vista Semanal
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 text-center">
+                    <thead style="background-color:#2a2468; color:white;">
+                        <tr>
+                            <th style="width:110px;">Hora</th>
+                            @foreach (var dia in dias) { <th>@dia</th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hora in horas)
+                        {
+                            <tr>
+                                <td class="fw-bold align-middle hora-cell" style="font-size:.85rem;">
+                                    @hora.ToString("HH:mm")–@hora.AddHours(1).ToString("HH:mm")
+                                </td>
+                                @foreach (var dia in dias)
+                                {
+                                    var clase = Model.Horarios.FirstOrDefault(h => h.Dia == dia && h.HoraInicio == hora);
+                                    <td class="align-middle p-1">
+                                        @if (clase != null)
+                                        {
+                                            <div style="background-color:#393186; color:white; border-radius:8px; padding:7px 5px; font-size:.78rem; position:relative;">
+                                                <div class="fw-bold">@clase.Materia!.Nombre</div>
+                                                <div class="opacity-75 mt-1"><i class="bi bi-person-fill"></i> @clase.Docente</div>
+                                                <div class="opacity-75"><i class="bi bi-door-open-fill"></i> @clase.Aula</div>
+                                                <div class="mt-1 d-flex justify-content-center gap-1">
+                                                    <button class="btn btn-sm py-0 px-1"
+                                                            style="background:rgba(255,255,255,0.2); color:white; font-size:.7rem;"
+                                                            onclick="abrirEditar(@clase.Id,'@clase.Dia','@clase.HoraInicio.ToString("HH:mm")','@clase.HoraFin.ToString("HH:mm")',@clase.MateriaId,'@Html.Raw(clase.Aula.Replace("'","\\'"))','@Html.Raw(clase.Docente.Replace("'","\\'"))')">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm py-0 px-1"
+                                                            style="background:rgba(255,80,80,0.5); color:white; font-size:.7rem;"
+                                                            onclick="abrirEliminar(@clase.Id, '@Html.Raw(clase.Materia.Nombre.Replace("'","\\'"))', '@clase.Dia')">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">—</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla detalle -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header fw-bold" style="background:#393186; color:white;">
+            <i class="bi bi-list-ul"></i> Lista Detallada (@Model.Horarios.Count clases)
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background:#2a2468; color:white;">
+                        <tr>
+                            <th class="ps-3">Día</th>
+                            <th>Hora</th>
+                            <th>Materia</th>
+                            <th>Área</th>
+                            <th>Docente</th>
+                            <th>Aula</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in Model.Horarios.OrderBy(h => Array.IndexOf(dias, h.Dia)).ThenBy(h => h.HoraInicio))
+                        {
+                            <tr>
+                                <td class="ps-3 fw-semibold">@h.Dia</td>
+                                <td><span class="badge bg-light text-dark border">@h.HoraInicio.ToString("HH:mm")–@h.HoraFin.ToString("HH:mm")</span></td>
+                                <td class="fw-semibold">@h.Materia!.Nombre</td>
+                                <td><small class="text-muted">@h.Materia.Area</small></td>
+                                <td>@h.Docente</td>
+                                <td>@h.Aula</td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-primary me-1"
+                                            onclick="abrirEditar(@h.Id,'@h.Dia','@h.HoraInicio.ToString("HH:mm")','@h.HoraFin.ToString("HH:mm")',@h.MateriaId,'@Html.Raw(h.Aula.Replace("'","\\'"))','@Html.Raw(h.Docente.Replace("'","\\'"))')">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            onclick="abrirEliminar(@h.Id, '@Html.Raw(h.Materia.Nombre.Replace("'","\\'"))', '@h.Dia')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Nueva Clase -->
+<div class="modal fade" id="modalCrear" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#393186; color:white;">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nueva Clase</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/Horario/Crear">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Día</label>
+                        <select name="Dia" class="form-select" required>
+                            @foreach (var d in dias) { <option>@d</option> }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Hora Inicio</label>
+                            <input name="HoraInicio" type="time" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Hora Fin</label>
+                            <input name="HoraFin" type="time" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Materia</label>
+                        <select name="MateriaId" class="form-select" required>
+                            @foreach (var m in Model.Materias)
+                            {
+                                <option value="@m.Id">@m.Nombre (@m.Area)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Docente</label>
+                        <input name="Docente" class="form-control" required list="listaDocentes" />
+                        <datalist id="listaDocentes">
+                            @foreach (var d in Model.Docentes) { <option value="@d" /> }
+                        </datalist>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Aula</label>
+                        <input name="Aula" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-upg"><i class="bi bi-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Editar -->
+<div class="modal fade" id="modalEditar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#393186; color:white;">
+                <h5 class="modal-title"><i class="bi bi-pencil"></i> Editar Clase</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/Horario/Editar">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" id="editId" />
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Día</label>
+                        <select name="Dia" id="editDia" class="form-select" required>
+                            @foreach (var d in dias) { <option>@d</option> }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Hora Inicio</label>
+                            <input name="HoraInicio" id="editHoraInicio" type="time" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Hora Fin</label>
+                            <input name="HoraFin" id="editHoraFin" type="time" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Materia</label>
+                        <select name="MateriaId" id="editMateriaId" class="form-select" required>
+                            @foreach (var m in Model.Materias)
+                            {
+                                <option value="@m.Id">@m.Nombre (@m.Area)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Docente</label>
+                        <input name="Docente" id="editDocente" class="form-control" required list="listaDocentesEdit" />
+                        <datalist id="listaDocentesEdit">
+                            @foreach (var d in Model.Docentes) { <option value="@d" /> }
+                        </datalist>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Aula</label>
+                        <input name="Aula" id="editAula" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-upg"><i class="bi bi-save"></i> Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Eliminar -->
+<div class="modal fade" id="modalEliminar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-trash"></i> Eliminar Clase</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Eliminar la clase de <strong id="elimNombre"></strong> del <strong id="elimDia"></strong>?</p>
+                <p class="text-muted small">Esta acción no se puede deshacer.</p>
+            </div>
+            <form method="post" action="/Horario/Eliminar">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="elimId" />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function abrirEditar(id, dia, horaInicio, horaFin, materiaId, aula, docente) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editDia').value = dia;
+        document.getElementById('editHoraInicio').value = horaInicio;
+        document.getElementById('editHoraFin').value = horaFin;
+        document.getElementById('editMateriaId').value = materiaId;
+        document.getElementById('editAula').value = aula;
+        document.getElementById('editDocente').value = docente;
+        new bootstrap.Modal(document.getElementById('modalEditar')).show();
+    }
+
+    function abrirEliminar(id, nombre, dia) {
+        document.getElementById('elimId').value = id;
+        document.getElementById('elimNombre').textContent = nombre;
+        document.getElementById('elimDia').textContent = dia;
+        new bootstrap.Modal(document.getElementById('modalEliminar')).show();
+    }
+</script>
+<style>
+    .btn-upg { background-color: #393186; color: white; border: none; }
+    .btn-upg:hover { background-color: #2a2468; color: white; }
+</style>
+}
