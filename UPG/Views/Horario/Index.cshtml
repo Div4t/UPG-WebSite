@@ -1,204 +1,116 @@
 @model List<UPG.Models.HorarioClase>
 @{
     ViewData["Title"] = "Horario";
-    var dias  = new[] { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" };
-    var horas = new[] { new TimeOnly(19,0), new TimeOnly(20,0), new TimeOnly(21,0) };
+    var dias = new[] { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" };
+    var horas = new[] {
+        new TimeOnly(19, 0),
+        new TimeOnly(20, 0),
+        new TimeOnly(21, 0)
+    };
 
+    // Colores por materia para distinguirlas visualmente
     var colores = new Dictionary<int, string>
     {
-        {1,"#393186"},{2,"#5a4fcf"},{3,"#2a7d4f"},{4,"#1a6b8a"},
-        {5,"#8a3a1a"},{6,"#6b1a8a"},{7,"#1a6b3a"},{8,"#8a6b1a"},
-        {9,"#1a4a8a"},{10,"#6b3a1a"},{11,"#3a6b1a"},{12,"#8a1a5a"},
-        {13,"#1a7a8a"},{14,"#5a1a8a"},{15,"#3a8a1a"}
+        {1,  "#393186"}, {2,  "#5a4fcf"}, {3,  "#2a7d4f"}, {4,  "#1a6b8a"},
+        {5,  "#8a3a1a"}, {6,  "#6b1a8a"}, {7,  "#1a6b3a"}, {8,  "#8a6b1a"},
+        {9,  "#1a4a8a"}, {10, "#6b3a1a"}, {11, "#3a6b1a"}, {12, "#8a1a5a"},
+        {13, "#1a7a8a"}, {14, "#5a1a8a"}, {15, "#3a8a1a"}
     };
+
     string Color(int id) => colores.TryGetValue(id, out var c) ? c : "#393186";
-
-    var aulas    = ViewBag.Aulas    as List<string> ?? new();
-    var areas    = ViewBag.Areas    as List<string> ?? new();
-    var materias = ViewBag.Materias as List<UPG.Models.Materia?> ?? new();
-    bool esDocente       = ViewBag.EsDocente == true;
-    string? filtroAula   = ViewBag.FiltroAula;
-    string? filtroArea   = ViewBag.FiltroArea;
-    int?    filtroMateria = ViewBag.FiltroMateriaId;
-
-    bool hayFiltro = filtroAula != null || filtroArea != null || filtroMateria != null;
 }
 
 <div style="background: linear-gradient(135deg, #393186, #2a2468); color:white; padding: 3rem 0;">
     <div class="container">
         <h2 class="fw-bold mb-1"><i class="bi bi-calendar-week"></i> Horario de Clases</h2>
-        <p class="opacity-75 mb-0">
-            @if (esDocente)
-            {
-                <span>Tus clases asignadas &mdash; Semestre Enero–Junio 2026</span>
-            }
-            else
-            {
-                <span>Turno Vespertino &mdash; 19:00 a 22:00 hrs &mdash; Semestre Enero–Junio 2026</span>
-            }
-        </p>
+        <p class="opacity-75 mb-0">Turno Vespertino &mdash; 19:00 a 22:00 hrs &mdash; Semestre Enero–Junio 2026</p>
     </div>
 </div>
 
 <div class="container mt-4 mb-5">
 
-    @if (esDocente)
-    {
-        <!-- Filtros para docentes -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body">
-                <form method="get" action="/Horario" class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold"><i class="bi bi-door-open"></i> Aula</label>
-                        <select name="aula" class="form-select">
-                            <option value="">-- Todas las aulas --</option>
-                            @foreach (var a in aulas)
+    <!-- Tabla de horario -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 text-center">
+                    <thead style="background-color:#393186; color:white;">
+                        <tr>
+                            <th style="width:100px;">Hora</th>
+                            @foreach (var dia in dias)
                             {
-                                <option value="@a" selected="@(filtroAula == a ? "selected" : null)">@a</option>
+                                <th>@dia</th>
                             }
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold"><i class="bi bi-building"></i> Área / Carrera</label>
-                        <select name="area" class="form-select">
-                            <option value="">-- Todas las áreas --</option>
-                            @foreach (var a in areas)
-                            {
-                                <option value="@a" selected="@(filtroArea == a ? "selected" : null)">@a</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-semibold"><i class="bi bi-book"></i> Materia</label>
-                        <select name="materiaId" class="form-select">
-                            <option value="">-- Todas las materias --</option>
-                            @foreach (var m in materias)
-                            {
-                                if (m != null)
-                                {
-                                    <option value="@m.Id" selected="@(filtroMateria == m.Id ? "selected" : null)">@m.Nombre</option>
-                                }
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-1 d-flex gap-2">
-                        <button type="submit" class="btn btn-upg w-100" title="Filtrar"><i class="bi bi-funnel-fill"></i></button>
-                        <a href="/Horario" class="btn btn-outline-secondary w-100" title="Limpiar"><i class="bi bi-x-lg"></i></a>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        @if (hayFiltro)
-        {
-            <div class="alert alert-info d-flex align-items-center gap-2 mb-3">
-                <i class="bi bi-funnel-fill"></i>
-                <span>
-                    Mostrando <strong>@Model.Count</strong> clase(s)
-                    @if (filtroAula != null) { <span> &mdash; Aula: <strong>@filtroAula</strong></span> }
-                    @if (filtroArea != null) { <span> &mdash; Área: <strong>@filtroArea</strong></span> }
-                    @if (filtroMateria != null)
-                    {
-                        var mat = materias.FirstOrDefault(m => m?.Id == filtroMateria);
-                        <span> &mdash; Materia: <strong>@mat?.Nombre</strong></span>
-                    }
-                </span>
-            </div>
-        }
-    }
-
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-warning">
-            <i class="bi bi-exclamation-circle me-1"></i> No se encontraron clases con los filtros seleccionados.
-        </div>
-    }
-    else
-    {
-        <!-- Tabla de horario -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-bordered mb-0 text-center">
-                        <thead style="background-color:#393186; color:white;">
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hora in horas)
+                        {
                             <tr>
-                                <th style="width:100px;">Hora</th>
-                                @foreach (var dia in dias) { <th>@dia</th> }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var hora in horas)
-                            {
-                                <tr>
-                                    <td class="fw-bold align-middle hora-cell" style="font-size:.9rem;">
-                                        @hora.ToString("HH:mm") – @hora.AddHours(1).ToString("HH:mm")
-                                    </td>
-                                    @foreach (var dia in dias)
-                                    {
-                                        var clase = Model.FirstOrDefault(h => h.Dia == dia && h.HoraInicio == hora);
-                                        <td class="align-middle p-1">
-                                            @if (clase != null)
-                                            {
-                                                <div style="background-color:@Color(clase.MateriaId); color:white; border-radius:8px; padding:8px 6px; font-size:.8rem;">
-                                                    <div class="fw-bold">@clase.Materia!.Nombre</div>
-                                                    <div class="opacity-75 mt-1"><i class="bi bi-person-fill"></i> @clase.Docente</div>
-                                                    <div class="opacity-75"><i class="bi bi-door-open-fill"></i> @clase.Aula</div>
+                                <td class="fw-bold align-middle" style="background:#f8f9fa; font-size:.9rem;">
+                                    @hora.ToString("HH:mm") – @hora.AddHours(1).ToString("HH:mm")
+                                </td>
+                                @foreach (var dia in dias)
+                                {
+                                    var clase = Model.FirstOrDefault(h => h.Dia == dia && h.HoraInicio == hora);
+                                    <td class="align-middle p-1">
+                                        @if (clase != null)
+                                        {
+                                            <div style="background-color:@Color(clase.MateriaId); color:white; border-radius:8px; padding:8px 6px; font-size:.8rem;">
+                                                <div class="fw-bold">@clase.Materia!.Nombre</div>
+                                                <div class="opacity-75 mt-1">
+                                                    <i class="bi bi-person-fill"></i> @clase.Docente
                                                 </div>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted">—</span>
-                                            }
-                                        </td>
-                                    }
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                                                <div class="opacity-75">
+                                                    <i class="bi bi-door-open-fill"></i> @clase.Aula
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
+    </div>
 
-        <!-- Detalle por día -->
-        <h5 class="mb-3">Detalle por día</h5>
-        <div class="row g-3">
-            @foreach (var dia in dias)
-            {
-                var clasesDia = Model.Where(h => h.Dia == dia).OrderBy(h => h.HoraInicio).ToList();
-                if (!clasesDia.Any()) continue;
-                <div class="col-md-6 col-lg-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-header fw-bold" style="background:#393186; color:white;">
-                            <i class="bi bi-calendar3 me-1"></i> @dia
-                            <span class="badge float-end" style="background:#FEED00; color:#393186;">@clasesDia.Count clases</span>
-                        </div>
-                        <ul class="list-group list-group-flush">
-                            @foreach (var c in clasesDia)
-                            {
-                                <li class="list-group-item">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div style="width:6px; height:44px; border-radius:3px; background:@Color(c.MateriaId); flex-shrink:0;"></div>
-                                        <div>
-                                            <div class="fw-semibold small">@c.Materia!.Nombre</div>
-                                            <div class="text-muted" style="font-size:.75rem;">
-                                                @c.HoraInicio.ToString("HH:mm")–@c.HoraFin.ToString("HH:mm") &nbsp;|&nbsp;
-                                                @c.Aula &nbsp;|&nbsp; @c.Materia.Area
-                                            </div>
+    <!-- Detalle por día -->
+    <h5 class="mb-3">Detalle por día</h5>
+    <div class="row g-3">
+        @foreach (var dia in dias)
+        {
+            var clasesDia = Model.Where(h => h.Dia == dia).OrderBy(h => h.HoraInicio).ToList();
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header fw-bold" style="background:#393186; color:white;">
+                        <i class="bi bi-calendar3 me-1"></i> @dia
+                        <span class="badge float-end" style="background:#FEED00; color:#393186;">@clasesDia.Count clases</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var c in clasesDia)
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:6px; height:44px; border-radius:3px; background:@Color(c.MateriaId); flex-shrink:0;"></div>
+                                    <div>
+                                        <div class="fw-semibold small">@c.Materia!.Nombre</div>
+                                        <div class="text-muted" style="font-size:.75rem;">
+                                            @c.HoraInicio.ToString("HH:mm")–@c.HoraFin.ToString("HH:mm") &nbsp;|&nbsp;
+                                            @c.Aula &nbsp;|&nbsp; @c.Docente
                                         </div>
                                     </div>
-                                </li>
-                            }
-                        </ul>
-                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
                 </div>
-            }
-        </div>
-    }
+            </div>
+        }
+    </div>
 </div>
-
-@section Scripts {
-<style>
-    .btn-upg { background-color: #393186; color: white; border: none; }
-    .btn-upg:hover { background-color: #2a2468; color: white; }
-</style>
-}

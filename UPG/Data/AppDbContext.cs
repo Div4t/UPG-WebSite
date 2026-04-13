@@ -32,18 +32,7 @@ namespace UPG.Data
                 new Usuario { Id = 11, Nombre = "Valentina Torres Cruz",   Email = "valentina.torres@upg.edu.mx",   Password = "486f5b465e7cc640ffe96a97587823ed2e6c5b7ba5858f591488f0508bbb1155", Rol = "Alumno" }, // Valentina@2026
                 new Usuario { Id = 12, Nombre = "Miguel Sánchez Flores",   Email = "miguel.sanchez@upg.edu.mx",     Password = "332a43ce6a7c784a53c21fa5f74be61959af9310aafabc13c92eb989716b2b49", Rol = "Alumno" }, // Miguel@2026
                 new Usuario { Id = 13, Nombre = "Isabella Ramírez Vega",   Email = "isabella.ramirez@upg.edu.mx",   Password = "9c639aed67c4da2cec8f84dc9f350df23ec047ac34af1709dd0334ddd57c80bb", Rol = "Alumno" }, // Isabella@2026
-                new Usuario { Id = 14, Nombre = "Sebastián González Luna", Email = "sebastian.gonzalez@upg.edu.mx", Password = "a3b4b818cfb2a85fcf5f80046ee45e312e3da010fe921cdfdaa70e8fcb5331d6", Rol = "Alumno" },  // Sebastian@2026
-                // 10 docentes asignados al horario
-                new Usuario { Id = 15, Nombre = "Dr. Roberto Sánchez",      Email = "roberto.sanchez@upg.edu.mx",   Password = "8b1749c521a76559c5531b27fdfce197b26c24560e57bb41c7d02bb52cb4f5f0", Rol = "Docente" }, // Roberto@2026
-                new Usuario { Id = 16, Nombre = "Ing. Laura Vega",           Email = "laura.vega@upg.edu.mx",        Password = "467667adcc1c49c56c81b22e074ff229097181724c44092f323461f698f108e6", Rol = "Docente" }, // Laura@2026
-                new Usuario { Id = 17, Nombre = "Mtra. Ana Torres",          Email = "ana.torres@upg.edu.mx",        Password = "b79438f1513e08c676d10a36eb8a6684fcc6bf910443da868f5fa816d6dda56b", Rol = "Docente" }, // Ana@2026
-                new Usuario { Id = 18, Nombre = "Dr. Miguel Ríos",           Email = "miguel.rios@upg.edu.mx",       Password = "332a43ce6a7c784a53c21fa5f74be61959af9310aafabc13c92eb989716b2b49", Rol = "Docente" }, // Miguel@2026
-                new Usuario { Id = 19, Nombre = "Mtra. Patricia Luna",       Email = "patricia.luna@upg.edu.mx",     Password = "d96095aeab74305cc768dc2e6151a116de1e377ed1cdf59d576d018ffd68e42a", Rol = "Docente" }, // Patricia@2026
-                new Usuario { Id = 20, Nombre = "Lic. Jorge Morales",        Email = "jorge.morales@upg.edu.mx",     Password = "fec749271dc8d0d064133b7cdd55a730a103427c17231b7b19989bf6ba55d5b3", Rol = "Docente" }, // Jorge@2026
-                new Usuario { Id = 21, Nombre = "Dra. Carmen Flores",        Email = "carmen.flores@upg.edu.mx",     Password = "665bb3e7ba39d306a51b20cfa2272b147e7b3d96774c585e0a34a74d1cf34528", Rol = "Docente" }, // Carmen@2026
-                new Usuario { Id = 22, Nombre = "Dr. Pedro Jiménez",         Email = "pedro.jimenez@upg.edu.mx",     Password = "bbd6d28393de6d242035a64bafb860932ecd5be365efe5fa6c032ce966128ec1", Rol = "Docente" }, // Pedro@2026
-                new Usuario { Id = 23, Nombre = "Mtra. Rosa Mendoza",        Email = "rosa.mendoza@upg.edu.mx",      Password = "030eca288c02d9c53055325310a0be1462fc73db3f8fdd25480721dce8d76c3a", Rol = "Docente" }, // Rosa@2026
-                new Usuario { Id = 24, Nombre = "Ing. Francisco Guerrero",   Email = "francisco.guerrero@upg.edu.mx",Password = "7be9ceef16a521c6a0e4382603fa2a0a4eecf6aa3b70e73d7d4291b3a2c79e60", Rol = "Docente" }  // Francisco@2026
+                new Usuario { Id = 14, Nombre = "Sebastián González Luna", Email = "sebastian.gonzalez@upg.edu.mx", Password = "a3b4b818cfb2a85fcf5f80046ee45e312e3da010fe921cdfdaa70e8fcb5331d6", Rol = "Alumno" }  // Sebastian@2026
             );
 
             // ── Materias ──────────────────────────────────────────────────────
