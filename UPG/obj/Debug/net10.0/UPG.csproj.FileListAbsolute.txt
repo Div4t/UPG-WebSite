@@ -185,3 +185,4 @@ C:\Users\David\source\UPG\UPG\obj\Debug\net10.0\refint\UPG.dll
 C:\Users\David\source\UPG\UPG\obj\Debug\net10.0\UPG.pdb
 C:\Users\David\source\UPG\UPG\obj\Debug\net10.0\UPG.genruntimeconfig.cache
 C:\Users\David\source\UPG\UPG\obj\Debug\net10.0\ref\UPG.dll
+C:\Users\David\source\UPG\UPG\obj\Debug\net10.0\UPG.sourcelink.json
